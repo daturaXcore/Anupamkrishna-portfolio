@@ -414,6 +414,38 @@ html.anim .rv[data-d="3"] { transition-delay: .36s; }
         c.textAlign = "left"; c.fillStyle = MU; c.font = "500 " + Math.max(9, fs - 2) + "px JetBrains Mono, monospace"; c.fillText("Low stock triggers an automatic reorder", 14, h - 12);
       }
     },
+    admission: {
+      init: function () { return {}; },
+      draw: function (c, w, h, t) {
+        var steps = ["Stream", "Interview", "Exam", "Result"], D = 12, T = t % D, pass = (Math.floor(t / D) % 2) === 0;
+        var n = 4, pad = 14, gap = 10, bw = (w - pad * 2 - gap * (n - 1)) / n, bh = Math.min(44, h * .22), y = h * .14;
+        var prog = Math.min(n, T / 2.3), fs = Math.max(9, Math.min(13, w * .033));
+        c.textAlign = "center"; c.textBaseline = "middle"; c.font = "500 " + fs + "px JetBrains Mono, monospace";
+        for (var i = 0; i < n; i++) {
+          var x = pad + i * (bw + gap), done = prog >= i + 1, active = prog >= i && prog < i + 1;
+          if (i < n - 1) { c.fillStyle = prog >= i + 1 ? CY : "rgba(255,255,255,.12)"; c.fillRect(x + bw, y + bh / 2 - 1, gap, 2); }
+          c.fillStyle = done ? (i === 3 ? (pass ? GR : AM) : CY) : active ? "rgba(92,225,230,.28)" : "rgba(255,255,255,.07)";
+          rr(c, x, y, bw, bh, 10); c.fill();
+          c.fillStyle = done ? "#04121a" : FG; c.fillText(steps[i], x + bw / 2, y + bh / 2);
+        }
+        var tx = pad + Math.min(prog, n - 1) * (bw + gap) + bw / 2;
+        c.fillStyle = CY; c.beginPath(); c.arc(tx, y + bh + 12, 4, 0, 6.2832); c.fill();
+        var caps = ["Choosing a stream...", "Answering interview questions...", "Taking the entrance exam...", "Checking the score..."];
+        c.font = "500 " + (fs + 1) + "px JetBrains Mono, monospace"; c.fillStyle = MU;
+        if (prog < n) c.fillText(caps[Math.floor(prog)], w / 2, h * .58);
+        if (prog >= 2) {
+          var sc = ease(prog - 2) * (pass ? .82 : .38), bx0 = pad, bw0 = w - pad * 2, by = h * .74;
+          c.fillStyle = "rgba(255,255,255,.08)"; rr(c, bx0, by, bw0, 10, 5); c.fill();
+          c.fillStyle = sc >= .5 ? GR : AM; rr(c, bx0, by, Math.max(8, bw0 * sc), 10, 5); c.fill();
+          c.fillStyle = FG; c.fillRect(bx0 + bw0 * .5 - 1, by - 5, 2, 20);
+        }
+        if (prog >= n) {
+          c.font = "700 " + (fs + 2) + "px JetBrains Mono, monospace"; c.fillStyle = pass ? GR : AM;
+          c.fillText(pass ? "Selected: admission starts" : "Not selected: process ends", w / 2, h * .58);
+        }
+        c.textAlign = "left";
+      }
+    },
     leaf: {
       init: function () { return { diag: [
         { t: "Healthy leaf", f: "#2f9e57", sp: 0, col: GR },
@@ -453,7 +485,10 @@ html.anim .rv[data-d="3"] { transition-delay: .36s; }
       tech: ["Python", "MySQL", "Inventory", "Billing", "Employee login"] },
     { id: "leaf", name: "Plant Disease Detection System", status: "Designed & documented", cls: "design", tag: "Concept animation",
       text: "Designed to analyze a leaf photo against an image dataset, flag disease and tell whether the plant needs more or less water. Design and full documentation are complete. Implementation is in progress.",
-      tech: ["Image dataset", "Classification", "Documentation"] }
+      tech: ["Image dataset", "Classification", "Documentation"] },
+    { id: "admission", name: "School Admission System", status: "Built", cls: "built", tag: "Concept animation",
+      text: "A software flow for school admissions. A student picks a stream, answers interview questions and takes an entrance exam. A good score lets them start the admission procedure right away. Otherwise the process ends there.",
+      tech: ["Stream selection", "Interview", "Online exam", "Admission steps"] }
   ];
 
   var stage = document.getElementById("stage"), tabs = document.getElementById("tabs"), countEl = document.getElementById("count");
